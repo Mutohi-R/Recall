@@ -1,11 +1,3 @@
--- Run on a scratch database after stub_supabase.sql and the migrations (it does
--- not depend on schema_test.sql, and uses its own learners):
---   psql -v ON_ERROR_STOP=1 -f stub_supabase.sql -f ../migrations/*.sql -f progress_test.sql
--- Each block raises an exception if an expectation fails.
---
--- The learner's clock is Africa/Lagos (UTC+1, no daylight saving), and "now" is
--- fixed at 2026-11-18 20:00 UTC, which is 21:00 on 18 November there.
-
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'carol@example.com'),
   ('00000000-0000-0000-0000-0000000000c2', 'dan@example.com');
@@ -28,7 +20,8 @@ update public.item_states set review_count = 5, stability = 10, due_at = '2026-1
   where card_id = 'c2000000-0000-0000-0000-000000000001';           -- b1: due in 2 days
 update public.item_states set review_count = 5, stability = 30, due_at = '2026-11-28 20:00+00'
   where card_id = 'c2000000-0000-0000-0000-000000000002';           -- b2: due in 10 days
-                                                                    -- b3: new, due now
+update public.item_states set due_at = '2026-11-18 19:59+00'
+  where card_id = 'c2000000-0000-0000-0000-000000000003';           -- b3: new, due now (fixed time, not the real clock)
 update public.item_states set review_count = 6, stability = 90, due_at = '2026-12-28 20:00+00'
   where card_id = 'c2000000-0000-0000-0000-000000000004';           -- c1: due in 40 days
 update public.item_states set review_count = 2, stability = null, due_at = '2026-11-15 20:00+00'

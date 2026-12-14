@@ -459,3 +459,31 @@ export function memoryView(m: ProgressMemory, today: string): MemoryView {
       })),
   };
 }
+
+export function spreadLabels(
+  ys: number[],
+  gap: number,
+  top: number,
+  bottom: number,
+): number[] {
+  const order = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
+  const placed = order.map((o) => o.y);
+  for (let k = 1; k < placed.length; k++) {
+    placed[k] = Math.max(placed[k]!, placed[k - 1]! + gap);
+  }
+  const overflow = placed.length ? placed[placed.length - 1]! - bottom : 0;
+  if (overflow > 0) {
+    for (let k = placed.length - 1; k >= 0; k--) {
+      const limit = k === placed.length - 1 ? bottom : placed[k + 1]! - gap;
+      placed[k] = Math.min(placed[k]!, limit);
+    }
+  }
+  if (placed.length && placed[0]! < top) {
+    placed[0] = top;
+    for (let k = 1; k < placed.length; k++)
+      placed[k] = Math.max(placed[k]!, placed[k - 1]! + gap);
+  }
+  const out = new Array<number>(ys.length);
+  order.forEach((o, k) => (out[o.i] = placed[k]!));
+  return out;
+}

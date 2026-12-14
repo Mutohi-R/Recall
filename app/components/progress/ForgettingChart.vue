@@ -4,7 +4,7 @@ import { Line } from "vue-chartjs"
 import { CHART } from "@/lib/chart-theme"
 import { baselinePlugin } from "@/lib/chart-plugins"
 import { setupCharts } from "@/lib/chart-setup"
-import { type CurveLine, forgettingCurve } from "@/lib/progress"
+import { type CurveLine, forgettingCurve, spreadLabels } from "@/lib/progress"
 
 const props = defineProps<{ curves: CurveLine[] }>()
 
@@ -77,8 +77,10 @@ const labels = computed<Plugin>(() => ({
     ctx.textBaseline = "middle"
     ctx.textAlign = "left"
     if (!compact.value) {
-      for (const c of props.curves) {
-        const yy = y.getPixelForValue(Math.exp(-30 / c.stability) * 100)
+      const ends = props.curves.map((c) => y.getPixelForValue(Math.exp(-30 / c.stability) * 100))
+      const placed = spreadLabels(ends, 36, chart.chartArea.top + 8, chart.chartArea.bottom - 10)
+      props.curves.forEach((c, i) => {
+        const yy = placed[i]!
         const xx = x.getPixelForValue(30) + 14
         ctx.fillStyle = CHART.ink
         ctx.font = `600 13px ${CHART.sans}`
@@ -86,7 +88,7 @@ const labels = computed<Plugin>(() => ({
         ctx.fillStyle = CHART.muted
         ctx.font = `11px ${CHART.mono}`
         ctx.fillText(`stability ${Math.round(c.stability)} days`, xx, yy + 10)
-      }
+      })
     }
     if (!compact.value) {
       ctx.fillStyle = CHART.muted
